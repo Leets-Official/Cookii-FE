@@ -25,7 +25,7 @@
 웹의 `@/`는 `web/src/`를 가리킵니다. 레이어를 넘는 import에는 별칭과 슬라이스의 공개 진입점을, 같은 슬라이스 내부에는 가까운 상대 경로를 사용합니다.
 
 ```ts
-import { HomePage } from '@/pages/home';
+import { SaveRecipeButton } from '@/features/save-recipe';
 ```
 
 ### Import Order
@@ -46,9 +46,10 @@ React와 외부 패키지, 내부 모듈, 같은 슬라이스의 파일 순으�
 ## File Naming
 
 - 컴포넌트와 전용 CSS는 `RecipeCard.tsx`, `RecipeCard.css`처럼 맞춥니다.
+- shadcn CLI로 추가하는 공통 UI는 `shared/ui/button.tsx`처럼 레지스트리의 파일명을 유지합니다.
 - 훅과 유틸리티는 `useSavedRecipes.ts`, `formatCookingTime.ts`처럼 이름을 붙입니다.
 - 폴더명은 `home/`처럼 소문자로 쓰고, 두 단어 이상이면 `recipe-detail/`처럼 kebab-case로 표기합니다.
-- 슬라이스의 공개 진입점은 `index.ts`로 둡니다.
+- 다른 영역에서 가져다 쓰는 항목이 생기면 슬라이스의 공개 진입점으로 `index.ts`를 추가합니다.
 
 ## CSS
 

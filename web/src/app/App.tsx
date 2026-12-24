@@ -1,7 +1,9 @@
-import { HomePage } from '@/pages/home';
-
 function App() {
-  return <HomePage />;
+  return (
+    <main>
+      <h1>Cookii</h1>
+    </main>
+  );
 }
 
 export { App };
