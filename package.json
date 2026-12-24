@@ -1,0 +1,32 @@
+{
+  "name": "cookii-frontend",
+  "private": true,
+  "packageManager": "pnpm@11.11.0",
+  "scripts": {
+    "prepare": "husky",
+    "lint": "pnpm -r --no-bail run lint",
+    "build": "pnpm -r --no-bail run build",
+    "format:check": "prettier --check ."
+  },
+  "lint-staged": {
+    "web/**/*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,css,md,yml,yaml,cjs}": "prettier --write"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.0",
+    "@commitlint/config-conventional": "^21.2.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.6.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "globals": "^17.7.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.9.4",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.62.1"
+  }
+}

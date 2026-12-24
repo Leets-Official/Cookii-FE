@@ -1,0 +1,106 @@
+name: Auto Create Branch
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: auto-branch-${{ github.event.issue.number }}
+
+jobs:
+  create-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create branch from develop and update issue
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { issue } = context.payload;
+            const repo = context.repo;
+            const lines = (issue.body ?? '').split(/\r?\n/);
+            const readField = (name) => {
+              const start = lines.findIndex((line) => line.trim() === '### ' + name);
+              if (start < 0) return '';
+
+              const value = lines.slice(start + 1).find((line) => line.trim())?.trim();
+              return value && !value.startsWith('### ') && value !== '_No response_' ? value : '';
+            };
+
+            const branchName = readField('🌳 브랜치명 (Branch)');
+            const branchType = readField('📂 브랜치 타입 (branchType)').toLowerCase();
+            if (!branchName && !branchType) {
+              core.info('This issue was opened without the Cookii issue form.');
+              return;
+            }
+
+            const conventions = {
+              feat: ['Feature', '✨ Feature', 'a2eeef'],
+              fix: ['BugFix', '🐛 BugFix', 'd73a4a'],
+              style: ['Style', '🎨 Style', 'd4c5f9'],
+              hotfix: ['BugFix', '🐛 BugFix', 'd73a4a'],
+              refactor: ['Refactor', '♻️ Refactor', '0e8a16'],
+              test: ['Test', '✅ Test', 'c2e0c6'],
+              docs: ['Docs', '📋 Docs', '0075ca'],
+              chore: ['Chore', '🛠️ Chore', 'ededed'],
+            };
+            const slug = branchName.normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+            if (!Object.hasOwn(conventions, branchType) || !slug) {
+              core.setFailed('Choose a branch type and enter a branch name containing letters or numbers.');
+              return;
+            }
+
+            const [prefix, label, color] = conventions[branchType];
+            const branch = branchType + '/#' + issue.number + '-' + slug;
+            const base = await github.rest.git.getRef({ ...repo, ref: 'heads/develop' });
+            try {
+              await github.rest.git.getRef({ ...repo, ref: 'heads/' + branch });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              await github.rest.git.createRef({
+                ...repo,
+                ref: 'refs/heads/' + branch,
+                sha: base.data.object.sha,
+              });
+            }
+
+            try {
+              await github.rest.issues.getLabel({ ...repo, name: label });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              try {
+                await github.rest.issues.createLabel({ ...repo, name: label, color });
+              } catch (createError) {
+                if (createError.status !== 422) throw createError;
+                await github.rest.issues.getLabel({ ...repo, name: label });
+              }
+            }
+
+            const issueRef = { ...repo, issue_number: issue.number };
+            const title = issue.title.replace(/^\[[^\]]+\]\s*/, '').replace(/^#\d+\s+/, '');
+            const author = issue.user.login;
+            await github.rest.issues.update({
+              ...issueRef,
+              title: '[' + prefix + '] #' + issue.number + ' ' + (title || issue.title),
+            });
+            await github.rest.issues.addLabels({ ...issueRef, labels: [label] });
+
+            try {
+              await github.rest.issues.checkUserCanBeAssigned({ ...repo, assignee: author });
+              await github.rest.issues.addAssignees({ ...issueRef, assignees: [author] });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.notice('The issue author cannot be assigned in this repository.');
+            }
+
+            const marker = '<!-- cookii-auto-branch -->';
+            const body = marker + '\n🌿 `develop`에서 작업 브랜치를 생성했어요.\n\n' +
+              '```text\n' + branch + '\n```';
+            const comments = await github.paginate(github.rest.issues.listComments, issueRef);
+            const previous = comments.find((comment) =>
+              comment.user?.login === 'github-actions[bot]' && comment.body?.startsWith(marker)
+            );
+            if (!previous) await github.rest.issues.createComment({ ...issueRef, body });
