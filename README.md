@@ -5,6 +5,11 @@
 - **Frontend**: React `v19.3.1`
 - **Build Tool**: Vite `v8.4.5`
 - **Language**: TypeScript `v7.1.2`
+- **Styling**: Tailwind CSS 4, shadcn/ui
+- **Routing**: React Router 7
+- **Server State**: TanStack Query 5
+- **HTTP Client**: Axios 1
+- **Client State**: Zustand 5
 
 ### 팀 개발 규칙
 

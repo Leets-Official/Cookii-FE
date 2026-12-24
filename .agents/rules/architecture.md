@@ -25,23 +25,45 @@ pnpm --filter web dev
 
 ## Folder Structure
 
+아래 트리에는 현재 파일과 개발할 때 사용할 배치 예시를 함께 표시합니다. 필요한 경우 폴더를 생성합니다.
+
 ```text
 Cookii/
   web/
+    components.json        # shadcn 컴포넌트와 유틸리티의 생성 경로
     src/
       app/
-        main.tsx           # Vite 진입점
-        App.tsx            # 앱 구성과 화면 연결
-      pages/
-        home/
-          index.ts         # 홈 화면의 공개 진입점
-          ui/              # 홈 화면과 화면 전용 스타일
-      features/            # 사용자 기능별 코드
-      shared/              # 여러 화면과 기능에서 사용하는 코드
+        main.tsx           # Vite 진입점, BrowserRouter와 QueryClientProvider 연결
+        App.tsx            # 앱 구성과 초기 화면
+        routes.tsx         # 라우트가 늘어날 때 URL 매핑을 분리
+        routes/            # URL로 진입하는 화면 구성
+        layouts/           # 여러 화면에 적용할 공통 레이아웃
+        providers/         # 앱 공통 Provider를 분리할 때 사용
+        styles/
+          global.css       # Tailwind CSS, shadcn 테마, 전역 디자인 토큰
+      features/
+        save-recipe/       # 예시 · 레시피 저장 기능
+          ui/              # 저장 버튼과 인터랙션
+          model/           # 저장 요청, 훅, 상태, 기능 전용 타입
+          lib/             # 저장 가능 여부 등 순수 계산·변환·검증
+      shared/
+        apis/              # 공통 Axios 클라이언트와 API 함수
+        assets/            # 공통 이미지와 아이콘
+          icons/
+            index.ts       # 다른 레이어에서 사용할 공통 아이콘 목록
+        constants/         # 여러 기능이 공유하는 상수
+        hooks/             # 여러 기능이 공유하는 React 훅
+        mocks/             # 공통 목 데이터와 테스트 요청 핸들러
+        stores/            # 앱 전역에서 공유하는 Zustand 스토어
+        types/             # 여러 기능이 공유하는 타입
+        ui/
+          button.tsx       # shadcn 공통 버튼
+        lib/
+          utils.ts         # shadcn 컴포넌트에서 쓰는 cn 유틸리티
   mobile/
-    src/                   # 모바일 개발을 위한 자리 표시
-      app/
-      bridge/
+    src/                   # 현재는 자리 표시 폴더
+      app/                 # Expo 진입점과 Cookii 웹을 여는 WebView
+      bridge/              # 웹 요청을 받아 기기 기능 실행
 ```
 
 워크스페이스는 `web/`과 `mobile/`을 대상으로 하며 루트 잠금 파일을 공유합니다. 현재 PR 검사는 `web/`을 검사합니다. `mobile/package.json`을 추가할 때 `lint`와 타입 검사를 포함한 `build` 스크립트를 정의하고 루트 잠금 파일을 갱신합니다.
@@ -50,46 +72,68 @@ Cookii/
 
 ### Layer Responsibilities
 
-- `app/`은 앱 초기화, 전역 스타일, 라우터와 앱 공통 Provider의 연결을 담당합니다.
-- `pages/`는 URL에 대응할 화면을 구성하고 화면 전용 UI와 에셋을 소유합니다.
+- `app/`은 앱 초기화, 라우팅, 공통 레이아웃, 전역 스타일과 홈 화면 구성을 담당합니다.
 - `features/`는 레시피 저장처럼 사용자가 수행하는 기능의 UI, 상태, 로직을 소유합니다.
 - `shared/`는 여러 화면이나 기능에서 사용하는 UI, API 클라이언트, 유틸리티를 담습니다.
-- 의존 방향은 `app → pages → features → shared`입니다. 필요한 하위 레이어만 가져옵니다. 같은 레이어의 다른 슬라이스 내부에 의존해야 한다면, 공통 코드인지 먼저 확인합니다.
+- 의존 방향은 `app → features → shared`입니다. 필요한 하위 레이어만 가져옵니다. 같은 레이어의 다른 슬라이스 내부에 의존해야 한다면, 공통 코드인지 먼저 확인합니다.
 
 ### Component Placement
 
-- 화면 전체를 조립하는 컴포넌트는 `pages/{page}/ui/`에 둡니다.
+- 홈 화면처럼 여러 기능을 조립하는 앱 화면은 `app/`에서 구성합니다. URL별 화면을 파일로 나눌 때는 `app/routes/`에, 여러 화면의 공통 틀은 `app/layouts/`에 둡니다.
 - 기능에 종속된 컴포넌트는 `features/{feature}/ui/`에 둡니다.
 - 여러 화면에서 쓰는 범용 UI는 `shared/ui/`에 둡니다.
 
 ### Feature Folder Convention
 
-기능이 생기면 `features/{feature}/` 아래에 필요한 세그먼트부터 만듭니다. `ui/`는 기능 화면 요소, `model/`은 상태·훅·타입·API 연동, `lib/`는 계산·변환·검증을 담당합니다.
+기능 슬라이스의 이름은 사용자가 수행하는 동작이나 기능 영역을 기준으로 정합니다. 예를 들어 레시피 저장 버튼과 저장 요청을 `features/save-recipe/`에 함께 둘 수 있습니다.
+
+- `ui/`에는 화면에 보이는 컴포넌트와 사용자 입력 처리를 둡니다. 예를 들어 `SaveRecipeButton.tsx`는 클릭할 때 모델의 저장 훅을 호출하고, 로딩·실패·완료 상태를 표시합니다.
+- `model/`에는 기능 상태, Zustand 스토어, 전용 타입, API 함수와 TanStack Query 훅을 둡니다. `saveRecipeApi.ts`는 요청과 응답을 처리하고, `useSaveRecipe.ts`는 이를 화면에서 쓸 동작과 상태로 제공합니다.
+- `lib/`에는 React와 네트워크에 의존하지 않는 순수 계산·변환·검증을 둡니다. 예를 들어 레시피 저장 조건을 판정하는 함수나 API 응답을 화면용 값으로 변환하는 함수를 둡니다.
+- 기능에서만 쓰는 타입과 상수는 해당 슬라이스에 둡니다. 여러 기능이 동일한 의미로 사용하게 되면 각각 `shared/types/`, `shared/constants/`로 옮깁니다.
 
 ### Shared Folder Convention
 
-- `shared/apis/`는 공통 HTTP 클라이언트와 앱 전역에서 사용하는 API의 위치입니다.
-- `shared/ui/`, `shared/assets/`, `shared/hooks/`, `shared/types/`는 실제 공통 사용처가 생기면 만듭니다.
-- 여러 기능에서 사용하는 순수 유틸리티는 `shared/lib/`에 둡니다.
+- `shared/apis/`는 공통 Axios 클라이언트와 여러 기능이 쓰는 API의 위치입니다. 첫 API 연동에서 공통 URL, 헤더, 응답 처리 범위를 정합니다.
+- `shared/assets/`에는 여러 화면에서 쓰는 이미지와 아이콘을 둡니다. 공통 아이콘이 모이면 `shared/assets/icons/index.ts`에서 필요한 아이콘을 내보냅니다.
+- `shared/constants/`에는 앱 전체에서 공통으로 참조하는 설정값이나 상수를 둡니다.
+- `shared/hooks/`에는 화면 크기 감지처럼 도메인에 종속되지 않는 React 훅을 둡니다.
+- `shared/mocks/`에는 여러 기능이 재사용하는 목 응답이나 테스트용 요청 핸들러를 둡니다.
+- `shared/stores/`에는 공통 레이아웃과 여러 기능에서 함께 쓰는 앱 전역 상태를 둡니다. 기능 내부에서 공유하는 상태의 위치는 해당 기능의 `model/`입니다.
+- `shared/types/`에는 여러 기능의 공통 계약에 해당하는 타입을 둡니다.
+- `shared/ui/`에는 shadcn 버튼처럼 특정 도메인에 종속되지 않는 UI를 둡니다. shadcn CLI의 UI 생성 경로도 이 폴더로 설정돼 있습니다.
+- `shared/lib/`에는 `cn()`과 여러 기능에서 재사용하는 포맷터·검증 함수 같은 공통 유틸리티를 둡니다.
 
 ### Routing
 
-현재는 `app/App.tsx`에서 홈 화면을 렌더링합니다. 라우팅을 도입할 때는 라우터 초기화와 URL 매핑을 `app/`에 두고 화면 구성은 `pages/`에 둡니다.
+- Cookii 웹은 React Router 7의 Declarative Mode를 사용합니다. `app/main.tsx`의 `BrowserRouter`가 앱을 감싸고, 현재 `app/App.tsx`는 초기 화면을 직접 렌더링합니다.
+- URL이 생기면 `App.tsx`에 `Routes`와 `Route`를 추가합니다. 경로가 늘어나면 URL 매핑을 `app/routes.tsx`로 분리할 수 있습니다.
+- 경로별 화면을 파일로 분리할 때는 `app/routes/`에서 화면을 구성하고 필요한 기능을 가져옵니다. 예를 들어 `/recipes/:recipeId`에 연결한 화면이 레시피 상세 UI와 저장 버튼을 조합할 수 있습니다.
+- 화면 간 이동에는 React Router의 `Link`나 `NavLink`를 사용합니다. 배포 환경에서는 앱이 처리하는 주소를 직접 열거나 새로고침해도 Vite의 `index.html`을 제공하도록 호스팅을 구성합니다.
 
 ### Re-export
 
-- 다른 레이어에서는 슬라이스의 `index.ts`에 공개된 항목을 가져옵니다. 현재 예시는 `import { HomePage } from '@/pages/home'`입니다.
+- 기능 슬라이스와 공통 모듈은 다른 영역에서 사용하는 컴포넌트, 함수, 타입, 에셋을 `index.ts`에 공개합니다. 사용하는 쪽에서는 `@/` 별칭으로 그 진입점을 가져옵니다.
 - 같은 슬라이스 안에서는 가까운 파일을 상대 경로로 가져옵니다.
+
+```ts
+// Good
+import { ProductTonerIcon } from '@/shared/assets/icons';
+
+// Avoid
+import ProductTonerIcon from '@/shared/assets/icons/product_toner.svg?react';
+```
 
 ### Data Flow
 
 - 컴포넌트 한 곳에서 쓰는 상태는 컴포넌트에 둡니다.
 - 기능 내에서 여러 컴포넌트가 쓰는 상태와 타입은 해당 기능의 `model/`에 둡니다.
+- `app/main.tsx`에서 TanStack Query의 `QueryClientProvider`를 연결합니다. Axios 클라이언트는 첫 API 연동에서 공통 설정을 정해 추가하고, Zustand 스토어는 여러 컴포넌트가 공유할 상태가 생기는 기능에 둡니다.
 - API 요청과 응답 변환은 [API Connect Rules](./api-connect.md)를 따릅니다.
 
 ### Design Tokens
 
-전역 스타일이 필요해지면 `app/styles/global.css`를 만들어 여러 화면이 공유하는 CSS 변수를 둡니다. 화면이나 기능에만 적용되는 스타일은 해당 슬라이스 안에 둡니다.
+전역 스타일과 shadcn의 CSS 변수는 `app/styles/global.css`에 둡니다. 화면이나 기능에만 적용되는 스타일은 해당 슬라이스 안에 둡니다.
 
 ## Mobile Architecture
 
