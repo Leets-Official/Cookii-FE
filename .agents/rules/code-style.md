@@ -10,7 +10,7 @@
 ### Type Export
 
 - 컴포넌트, 훅, 유틸리티는 named export를 사용합니다.
-- Vite 설정처럼 도구가 default export를 읽는 파일은 해당 도구의 형식을 따릅니다.
+- Vite 설정과 React Router 라우트 모듈처럼 도구가 default export를 읽는 파일은 해당 도구의 형식을 따릅니다.
 
 ### React 19
 
@@ -68,7 +68,7 @@ React와 외부 패키지, 내부 모듈, 같은 슬라이스의 파일 순으�
 
 ## Formatting
 
-저장소 루트의 Prettier와 ESLint 설정을 따릅니다. 웹 소스와 Vite 설정은 `web/`에서 `pnpm lint`로 검사하고, 커밋 훅도 같은 ESLint 규칙을 사용합니다.
+저장소 루트의 Prettier와 ESLint 설정을 따릅니다. 웹 소스와 Vite·React Router 설정은 `web/`에서 `pnpm lint`로 검사하고, 커밋 훅도 같은 ESLint 규칙을 사용합니다.
 
 ## Comments
 

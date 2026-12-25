@@ -44,15 +44,10 @@ jobs:
         id: scripts
         run: |
           node --input-type=module <<'JS'
-          import { existsSync, readFileSync } from 'node:fs';
+          import { readFileSync } from 'node:fs';
 
           for (const app of ['web', 'mobile']) {
             const path = app + '/package.json';
-            if (app === 'mobile' && !existsSync(path)) {
-              console.log('Mobile checks will run when mobile/package.json is added.');
-              continue;
-            }
-
             const { scripts } = JSON.parse(readFileSync(path, 'utf8'));
             for (const name of ['lint', 'build']) {
               if (!scripts?.[name]?.trim()) {
@@ -83,7 +78,7 @@ jobs:
         with:
           name: cookii-build
           path: |
-            web/dist/
+            web/dist/client/
             mobile/dist/
           if-no-files-found: error
           retention-days: 1

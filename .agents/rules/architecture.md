@@ -1,6 +1,6 @@
 # Architecture
 
-Cookii는 Vite, React, TypeScript로 웹을 먼저 개발합니다. 웹 소스에는 간소화된 FSD 구조를 적용합니다.
+Cookii는 Vite, React, TypeScript로 웹을 먼저 개발합니다. 웹은 React Router 7 프레임워크 모드로 구성한 SPA이며, 소스에는 간소화된 FSD 구조를 적용합니다.
 
 ## Web Development
 
@@ -13,15 +13,15 @@ pnpm install --frozen-lockfile
 pnpm --filter web dev
 ```
 
-루트에서 웹 앱과 공통 검사 도구를 함께 설치하고 Git 훅을 활성화합니다. 브라우저에서 Vite가 터미널에 표시한 주소를 엽니다.
+루트에서 워크스페이스 의존성을 설치하면 Git 훅도 활성화됩니다. 브라우저에서 Vite가 터미널에 표시한 주소를 엽니다.
 
 ### 확인 명령
 
-- `web/`에서 `pnpm lint`로 웹 소스와 Vite 설정을 검사합니다. 웹 명령과 커밋 훅은 루트의 ESLint 10 설정을 사용합니다.
-- `web/`에서 `pnpm build`로 타입 검사와 배포용 빌드를 실행합니다.
-- 루트에서 `pnpm lint`, `pnpm format:check`, `pnpm build`로 PR과 같은 검사를 실행합니다. 루트 린트와 빌드는 워크스페이스의 앱 패키지에 적용됩니다.
+- `web/`에서 `pnpm lint`로 웹 소스와 Vite·React Router 설정을 검사합니다. 웹 명령과 커밋 훅은 루트의 ESLint 10 설정을 사용합니다.
+- `web/`에서 `pnpm typecheck`로 라우트 타입을 생성하고 TypeScript 검사를 실행합니다.
+- `web/`에서 `pnpm build`로 타입 검사와 배포용 빌드를 실행합니다. 빌드 결과는 `web/dist/client/`에서 확인합니다.
 
-웹 빌드는 `web/`의 TypeScript 7을 사용합니다. 루트 ESLint 파서는 `typescript-eslint`의 지원 범위에 맞춰 TypeScript 6을 사용합니다.
+웹 빌드와 루트 ESLint 파서는 React Router 7과 `typescript-eslint`의 지원 범위에 맞춰 TypeScript 6.0.3을 사용합니다.
 
 ## Folder Structure
 
@@ -31,12 +31,13 @@ pnpm --filter web dev
 Cookii/
   web/
     components.json        # shadcn 컴포넌트와 유틸리티의 생성 경로
+    react-router.config.ts # 앱 위치, 빌드 경로, SPA 설정
     src/
       app/
-        main.tsx           # Vite 진입점, BrowserRouter와 QueryClientProvider 연결
-        App.tsx            # 앱 구성과 초기 화면
-        routes.tsx         # 라우트가 늘어날 때 URL 매핑을 분리
-        routes/            # URL로 진입하는 화면 구성
+        root.tsx           # HTML 문서, 공통 Provider, 라우트가 렌더링되는 자리
+        routes.ts          # URL과 라우트 모듈을 연결
+        routes/
+          home.tsx         # 예시 · 홈 화면을 렌더링하는 인덱스 라우트
         layouts/           # 여러 화면에 적용할 공통 레이아웃
         providers/         # 앱 공통 Provider를 분리할 때 사용
         styles/
@@ -61,12 +62,13 @@ Cookii/
         lib/
           utils.ts         # shadcn 컴포넌트에서 쓰는 cn 유틸리티
   mobile/
-    src/                   # 현재는 자리 표시 폴더
-      app/                 # Expo 진입점과 Cookii 웹을 여는 WebView
-      bridge/              # 웹 요청을 받아 기기 기능 실행
+    app.json               # Expo 앱 설정과 대상 플랫폼
+    index.ts               # Expo에 앱 컴포넌트를 등록하는 진입점
+    src/
+      App.tsx              # Cookii 모바일 초기 화면
 ```
 
-워크스페이스는 `web/`과 `mobile/`을 대상으로 하며 루트 잠금 파일을 공유합니다. 현재 PR 검사는 `web/`을 검사합니다. `mobile/package.json`을 추가할 때 `lint`와 타입 검사를 포함한 `build` 스크립트를 정의하고 루트 잠금 파일을 갱신합니다.
+`web/`과 `mobile/`은 루트의 `pnpm-lock.yaml`을 공유합니다. PR 검사는 루트 명령으로 두 앱의 린트·타입 검사·빌드를 실행합니다. [모바일 구조, 실행 및 검사 방법](./mobile.md)
 
 ## Core Rules
 
@@ -106,10 +108,10 @@ Cookii/
 
 ### Routing
 
-- Cookii 웹은 React Router 7의 Declarative Mode를 사용합니다. `app/main.tsx`의 `BrowserRouter`가 앱을 감싸고, 현재 `app/App.tsx`는 초기 화면을 직접 렌더링합니다.
-- URL이 생기면 `App.tsx`에 `Routes`와 `Route`를 추가합니다. 경로가 늘어나면 URL 매핑을 `app/routes.tsx`로 분리할 수 있습니다.
-- 경로별 화면을 파일로 분리할 때는 `app/routes/`에서 화면을 구성하고 필요한 기능을 가져옵니다. 예를 들어 `/recipes/:recipeId`에 연결한 화면이 레시피 상세 UI와 저장 버튼을 조합할 수 있습니다.
-- 화면 간 이동에는 React Router의 `Link`나 `NavLink`를 사용합니다. 배포 환경에서는 앱이 처리하는 주소를 직접 열거나 새로고침해도 Vite의 `index.html`을 제공하도록 호스팅을 구성합니다.
+- `app/root.tsx`는 HTML 문서와 앱 공통 Provider를 구성합니다. 현재 URL에 해당하는 화면은 `Outlet`에 렌더링됩니다.
+- `app/routes.ts`에서 URL과 라우트 모듈을 연결합니다. 현재 `index('routes/home.tsx')`가 `/`에 홈 화면을 연결합니다.
+- `app/routes/`의 라우트 모듈은 기본 내보내기로 화면 컴포넌트를 제공하고, 필요한 UI와 로직을 `features/`에서 가져옵니다. 화면 간 이동에는 React Router의 `Link`나 `NavLink`를 사용합니다.
+- `web/react-router.config.ts`의 `ssr: false`로 운영 시점의 서버 렌더링을 끕니다. 빌드할 때 만든 공통 HTML인 `web/dist/client/index.html`에서 브라우저가 앱을 시작합니다. 배포 환경에서는 앱의 URL을 직접 열거나 새로고침하면 이 파일을 제공하도록 설정합니다. [React Router SPA 가이드](https://reactrouter.com/how-to/spa)
 
 ### Re-export
 
@@ -128,51 +130,9 @@ import ProductTonerIcon from '@/shared/assets/icons/product_toner.svg?react';
 
 - 컴포넌트 한 곳에서 쓰는 상태는 컴포넌트에 둡니다.
 - 기능 내에서 여러 컴포넌트가 쓰는 상태와 타입은 해당 기능의 `model/`에 둡니다.
-- `app/main.tsx`에서 TanStack Query의 `QueryClientProvider`를 연결합니다. Axios 클라이언트는 첫 API 연동에서 공통 설정을 정해 추가하고, Zustand 스토어는 여러 컴포넌트가 공유할 상태가 생기는 기능에 둡니다.
+- `app/root.tsx`에서 TanStack Query의 `QueryClientProvider`를 연결합니다. Axios 클라이언트는 첫 API 연동에서 공통 설정을 정해 추가하고, Zustand 스토어는 여러 컴포넌트가 공유할 상태가 생기는 기능에 둡니다.
 - API 요청과 응답 변환은 [API Connect Rules](./api-connect.md)를 따릅니다.
 
 ### Design Tokens
 
 전역 스타일과 shadcn의 CSS 변수는 `app/styles/global.css`에 둡니다. 화면이나 기능에만 적용되는 스타일은 해당 슬라이스 안에 둡니다.
-
-## Mobile Architecture
-
-레시피 화면, 웹 라우팅, 폼, 서버 API 연동은 `web/`에서 관리합니다. `mobile/`은 동일한 웹을 WebView로 열고, 앱의 뒤로 가기나 기기의 기본 공유창처럼 모바일에서 처리할 동작을 담당합니다.
-
-### Mobile Development Sequence
-
-#### 1. Expo 프로젝트 생성 및 기본 화면 확인
-
-현재 `mobile/src/.gitkeep`은 폴더를 Git에 남기기 위한 파일입니다. 모바일 개발을 시작할 때 이 파일과 빈 `src/`를 정리한 뒤, Cookii 저장소 루트에서 Expo 프로젝트를 만들고 개발 서버를 실행합니다.
-
-```powershell
-npx create-expo-app@latest mobile
-cd mobile
-npx expo start
-```
-
-PC와 휴대폰을 같은 Wi-Fi에 연결하고 Expo Go에서 QR 코드로 기본 화면을 확인합니다. 기기에서 사용할 수 있는 Expo Go와 프로젝트의 Expo SDK 버전은 시작 시점에 확인합니다. 기본 화면이 열리면 서버를 종료하고 다음 단계로 진행합니다. [Expo 프로젝트 생성](https://docs.expo.dev/get-started/create-a-project/) · [실제 기기에서 실행](https://docs.expo.dev/get-started/start-developing/)
-
-#### 2. WebView로 Cookii 화면 열기
-
-`mobile/`에서 WebView 패키지를 설치합니다.
-
-```powershell
-npx expo install react-native-webview
-npx expo start
-```
-
-Expo 첫 화면에 WebView를 연결하고 `source.uri`에 휴대폰에서도 접속할 수 있는 Cookii 웹의 HTTPS 미리보기 주소를 지정합니다. 먼저 그 주소를 휴대폰 브라우저에서 열어보고, 이어서 WebView에서 같은 화면이 뜨고 레시피 상세 화면으로 이동하는지 확인합니다. 휴대폰의 `localhost`는 개발 PC의 주소로 사용할 수 없습니다. [Expo WebView 문서](https://docs.expo.dev/versions/latest/sdk/webview/)
-
-#### 3. 첫 브릿지 동작 연결
-
-첫 예시는 레시피 공유입니다. 웹의 `features/share-recipe/`에서는 일반 브라우저라면 기존의 웹 공유나 링크 복사를 사용하고, WebView라면 `{ type: 'SHARE_RECIPE', payload: { url } }`을 JSON 문자열로 만들어 `window.ReactNativeWebView.postMessage`로 보냅니다.
-
-앱은 WebView의 `onMessage`에서 문자열을 받아 파싱하고, 지원하는 타입과 유효한 URL인지 확인한 뒤 기기의 기본 공유창을 엽니다. 메시지 전송 코드가 여러 기능에서 쓰이기 시작하면 `web/src/shared/lib/native-bridge/`에 모읍니다. [React Native WebView 메시지 연동](https://github.com/react-native-webview/react-native-webview/blob/master/docs/Guide.md)
-
-#### 4. 실제 휴대폰에서 브릿지 확인
-
-- iPhone과 Android에서 각각 Cookii를 열고 레시피 상세 화면의 공유 버튼을 누릅니다. 기본 공유창이 한 번 열리고 올바른 레시피 링크가 전달되는지 확인합니다.
-- 공유창을 닫은 후 기존 레시피 화면으로 돌아오는지 확인합니다.
-- 일반 모바일 브라우저에서도 같은 버튼이 웹 공유나 링크 복사로 동작하는지 확인합니다.
-- 모르는 메시지 타입이나 URL이 빠진 요청으로는 기기 기능이 실행되지 않는지 확인합니다.
