@@ -3,6 +3,7 @@ dist/
 coverage/
 .vite/
 .expo/
+.react-router/
 pnpm-lock.yaml
 .env
 .env.*

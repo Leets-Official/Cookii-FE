@@ -13,6 +13,10 @@
       "eslint --fix",
       "prettier --write"
     ],
+    "mobile/**/*.{js,jsx,mjs,ts,tsx}": [
+      "pnpm --dir mobile exec eslint --fix --max-warnings 0 --",
+      "prettier --write"
+    ],
     "*.{json,css,md,yml,yaml,cjs}": "prettier --write"
   },
   "devDependencies": {

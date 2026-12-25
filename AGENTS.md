@@ -8,7 +8,7 @@
 
 ## 모바일 개발 규칙
 
-- [Expo, WebView, 브릿지 아키텍처](.agents/rules/architecture.md#mobile-architecture)
+- [모바일 설치·실행과 WebView·브릿지 아키텍처](.agents/rules/mobile.md)
 
 ## 작업별 가이드
 

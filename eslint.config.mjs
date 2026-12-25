@@ -6,7 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['web/dist/']),
+  globalIgnores(['web/dist/', 'web/.react-router/']),
   {
     files: ['web/**/*.{js,jsx,ts,tsx}'],
     extends: [
