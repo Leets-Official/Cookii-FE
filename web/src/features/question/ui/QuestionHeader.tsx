@@ -5,6 +5,7 @@ interface QuestionHeaderProps {
   title?: string;
   actionLabel?: string;
   onAction?: () => void;
+  actionDisabled?: boolean;
   className?: string;
 }
 
@@ -13,6 +14,7 @@ export function QuestionHeader({
   title = 'Cookii',
   actionLabel = '저장',
   onAction,
+  actionDisabled = false,
   className,
 }: QuestionHeaderProps) {
   return (
@@ -47,7 +49,8 @@ export function QuestionHeader({
       {onAction && (
         <button
           type="button"
-          className="mr-3 h-11 rounded-md px-3 pb-[2.5px] font-noto text-sm leading-[17px] font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="mr-3 h-11 rounded-md px-3 pb-[2.5px] font-noto text-sm leading-[17px] font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50"
+          disabled={actionDisabled}
           onClick={onAction}
         >
           {actionLabel}
