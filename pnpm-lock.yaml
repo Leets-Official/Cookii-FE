@@ -75,9 +75,12 @@ importers:
 
   web:
     dependencies:
-      '@fontsource-variable/geist':
-        specifier: ^5.3.1
-        version: 5.3.1
+      '@fontsource-variable/noto-sans-kr':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource-variable/pretendard':
+        specifier: ^5.2.2
+        version: 5.2.2
       '@react-router/node':
         specifier: 7.18.8
         version: 7.18.8(react-router@7.18.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(typescript@6.0.3)
@@ -1027,8 +1030,11 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/geist@5.3.1':
-    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+  '@fontsource-variable/noto-sans-kr@5.3.2':
+    resolution: {integrity: sha512-WdxYhoZ76gVkTyqsRN+9nC+IkfVbeTRmg0lLkm+e7WW4h4bs2wKlRYb8nbbQqKCe+MMwQcYvNgI2vT7lVEsDcw==}
+
+  '@fontsource-variable/pretendard@5.2.2':
+    resolution: {integrity: sha512-vFDCozlvd/xfBuxAFmVAczdfgNrbbqjtMJRIYh7D/tQ3fQXF0WA3Umh6bQjTIgGACeSDsoe9KwQJJ2DBhv/isw==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -6883,7 +6889,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/geist@5.3.1': {}
+  '@fontsource-variable/noto-sans-kr@5.3.2': {}
+
+  '@fontsource-variable/pretendard@5.2.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:
