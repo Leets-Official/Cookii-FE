@@ -1,5 +1,6 @@
 export { Checkbox } from './Checkbox';
 export { DateField } from './DateField';
+export { ImageWithFallback } from './ImageWithFallback';
 export { MediaThumb } from './MediaThumb';
 export { NoticeCard } from './NoticeCard';
 export { SegmentedControl } from './SegmentedControl';

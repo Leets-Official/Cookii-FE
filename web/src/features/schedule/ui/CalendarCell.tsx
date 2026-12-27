@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react';
 import placeholderDown from '@/shared/assets/ui/calendar_placeholder_down.svg';
 import placeholderUp from '@/shared/assets/ui/calendar_placeholder_up.svg';
 import { cn } from '@/shared/lib/utils';
+import { ImageWithFallback } from '@/shared/ui';
 
 const markerColors = {
   primary: 'bg-zinc-900 dark:bg-foreground',
@@ -45,22 +46,22 @@ export function CalendarCell({
             'outline-[2.2px] outline-offset-[-1.1px] outline-zinc-900 dark:outline-foreground',
         )}
       >
-        {hasPhoto &&
-          (photoSrc ? (
-            <img
-              src={photoSrc}
-              alt=""
-              className="absolute inset-0 size-full object-cover brightness-60"
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 grid place-items-center [&>img]:col-start-1 [&>img]:row-start-1"
-            >
-              <img src={placeholderDown} alt="" />
-              <img src={placeholderUp} alt="" />
-            </span>
-          ))}
+        {hasPhoto && (
+          <ImageWithFallback
+            src={photoSrc}
+            alt=""
+            className="absolute inset-0 size-full object-cover brightness-60"
+            fallback={
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 grid place-items-center [&>img]:col-start-1 [&>img]:row-start-1"
+              >
+                <img src={placeholderDown} alt="" />
+                <img src={placeholderUp} alt="" />
+              </span>
+            }
+          />
+        )}
         <span className="relative">{day}</span>
       </span>
       {markers.length > 0 && (
