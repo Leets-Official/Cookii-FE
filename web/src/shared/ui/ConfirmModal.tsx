@@ -43,17 +43,17 @@ export function ConfirmModal({
             openerRef.current?.focus();
           }}
           {...(!description && { 'aria-describedby': undefined })}
-          className="fixed top-1/2 left-1/2 z-50 w-78 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-[16px] border bg-popover px-[23px] pt-[29px] pb-[23px] text-center font-noto text-popover-foreground outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
+          className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-78 max-w-[calc(100%-2rem)] flex-col -translate-x-1/2 -translate-y-1/2 rounded-[16px] border bg-popover px-[23px] pt-[29px] pb-[23px] text-center font-noto text-popover-foreground outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
         >
-          <AlertDialog.Title className="text-base leading-[23px] font-bold break-keep wrap-anywhere">
+          <AlertDialog.Title className="shrink-0 text-base leading-[23px] font-bold break-keep wrap-anywhere">
             {title}
           </AlertDialog.Title>
           {description && (
-            <AlertDialog.Description className="mt-1 text-[13px] leading-5 break-keep wrap-anywhere whitespace-pre-line text-muted-foreground">
+            <AlertDialog.Description className="mt-1 min-h-0 overflow-y-auto text-[13px] leading-5 break-keep wrap-anywhere whitespace-pre-line text-muted-foreground">
               {description}
             </AlertDialog.Description>
           )}
-          <div className="mt-[25px] flex gap-3">
+          <div className="mt-[25px] flex shrink-0 gap-3">
             {cancelLabel && (
               <AlertDialog.Cancel asChild>
                 <Button
