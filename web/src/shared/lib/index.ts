@@ -1,1 +1,1 @@
-export { isValidCalendarDate } from './isValidCalendarDate';
+export { getDaysInCalendarMonth, isValidCalendarDate } from './isValidCalendarDate';
