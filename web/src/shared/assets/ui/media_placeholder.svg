@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="108" height="108" viewBox="0 0 108 108" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="MediaThumb_LoFi" clip-path="url(#clip0_0_8)">
+<path id="Vector" d="M99.5 0.5H8.5C4.08172 0.5 0.5 4.08172 0.5 8.5V99.5C0.5 103.918 4.08172 107.5 8.5 107.5H99.5C103.918 107.5 107.5 103.918 107.5 99.5V8.5C107.5 4.08172 103.918 0.5 99.5 0.5Z" fill="#F4F4F5" stroke="#D4D4D8"/>
+<path id="Vector_2" d="M2 2L106 106" stroke="#D4D4D8"/>
+<path id="Vector_3" d="M106 2L2 106" stroke="#D4D4D8"/>
+</g>
+<defs>
+<clipPath id="clip0_0_8">
+<rect width="108" height="108" fill="white"/>
+</clipPath>
+</defs>
+</svg>
