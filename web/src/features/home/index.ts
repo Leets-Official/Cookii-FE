@@ -1,3 +1,10 @@
+export { getDaysTogether, toDateString } from './lib/homeDate';
+export { getHomeMock } from './model/homeMock';
+export type { HomeData, HomeSchedule } from './model/types';
+export { useDisconnectNotice } from './model/useDisconnectNotice';
+export { HomeCoupleHeading } from './ui/HomeCoupleHeading';
 export { HomeCoupleStatus } from './ui/HomeCoupleStatus';
 export { HomeEmptyCard } from './ui/HomeEmptyCard';
+export { HomeRecoveryCard } from './ui/HomeRecoveryCard';
 export { HomeScheduleCard } from './ui/HomeScheduleCard';
+export { HomeUpcomingSchedule } from './ui/HomeUpcomingSchedule';
