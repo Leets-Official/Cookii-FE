@@ -1,4 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { Slot } from 'radix-ui';
 import { cn } from '@/shared/lib/utils';
 
 interface HeaderProps {
@@ -62,13 +63,20 @@ export function HeaderTextButton({
   );
 }
 
-export function HeaderButton({ className, type = 'button', ...props }: ComponentProps<'button'>) {
+interface HeaderButtonProps extends ComponentProps<'button'> {
+  /** 화면을 이동할 때는 asChild로 Link를 감쌉니다. */
+  asChild?: boolean;
+}
+
+export function HeaderButton({ asChild = false, className, type, ...props }: HeaderButtonProps) {
+  const Comp = asChild ? Slot.Root : 'button';
+
   return (
-    <button
-      type={type}
+    <Comp
+      type={asChild ? undefined : (type ?? 'button')}
       className={cn(
         // 보이는 높이는 29px이지만 터치 영역은 45px로 넓힙니다.
-        'relative h-[29px] min-w-[53px] rounded-[6.5px] border border-input bg-muted px-3 pb-0.5 text-xs leading-[14px] font-bold text-zinc-800 outline-none after:absolute after:-inset-x-[3px] after:-inset-y-2 focus-visible:ring-3 focus-visible:ring-ring/50',
+        'relative flex h-[29px] min-w-[53px] items-center justify-center rounded-[6.5px] border border-input bg-muted px-3 pb-0.5 text-xs leading-[14px] font-bold text-zinc-800 outline-none after:absolute after:-inset-x-[3px] after:-inset-y-2 focus-visible:ring-3 focus-visible:ring-ring/50',
         className,
       )}
       {...props}
