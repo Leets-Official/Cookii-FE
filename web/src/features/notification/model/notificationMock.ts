@@ -1,3 +1,4 @@
+import { toDateString } from '@/shared/lib';
 import type { NotificationItem } from './types';
 
 const HOUR_IN_MS = 60 * 60 * 1000;
@@ -35,7 +36,7 @@ export function getNotificationMock(name: string | null, now: Date): Notificatio
       type: 'record',
       message: '연인님이 새로운 순간을 남겼어요',
       createdAt: ago(DAY_IN_MS),
-      date: ago(DAY_IN_MS).slice(0, 10),
+      date: toDateString(new Date(now.getTime() - DAY_IN_MS)),
     },
     {
       id: '4',
