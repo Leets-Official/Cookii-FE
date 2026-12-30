@@ -4,4 +4,6 @@ export default [
   index('routes/home.tsx'),
   route('splash', 'routes/splash.tsx'),
   route('notifications', 'routes/notifications.tsx'),
+  route('signup/profile', 'routes/signup-profile.tsx'),
+  route('signup/couple-date', 'routes/signup-couple-date.tsx'),
 ] satisfies RouteConfig;
