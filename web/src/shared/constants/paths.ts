@@ -1,5 +1,7 @@
 export const PATHS = {
+  login: '/login',
   home: '/',
+  homeBeforeLink: '/home/before-link',
   notifications: '/notifications',
   questions: '/questions',
   questionDetail: (questionId: string) => `/questions/${questionId}`,
