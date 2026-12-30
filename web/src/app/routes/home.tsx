@@ -1,17 +1,18 @@
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import {
   getDaysTogether,
   getHomeMock,
   HomeCoupleHeading,
   HomeRecoveryCard,
   HomeUpcomingSchedule,
-  toDateString,
   useDisconnectNotice,
 } from '@/features/home';
 import { PATHS } from '@/shared/constants';
+import { toDateString } from '@/shared/lib';
 import { BottomNav, Button, ConfirmModal, Header, HeaderButton } from '@/shared/ui';
 
 export default function HomeRoute() {
+  const { search } = useLocation();
   const [searchParams] = useSearchParams();
 
   // API 연동 전까지 /?mock=partner-baked 처럼 상태를 골라 확인합니다.
@@ -23,6 +24,9 @@ export default function HomeRoute() {
   // 연결이 끊긴 동안 새로 남기거나 바꾸는 기능은 모두 커플 연결로 보냅니다.
   const getEditPath = (path: string) => (isDisconnected ? PATHS.coupleLink : path);
 
+  // 알림에서 돌아올 때 홈 상태를 유지합니다. 새 알림은 이미 확인했으므로 기본 홈으로 돌아옵니다.
+  const homePath = home.hasNewNotification ? PATHS.home : `${PATHS.home}${search}`;
+
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <Header>
@@ -30,7 +34,7 @@ export default function HomeRoute() {
           <Link to={PATHS.questions}>목록</Link>
         </HeaderButton>
         <HeaderButton asChild>
-          <Link to={PATHS.notifications}>
+          <Link to={PATHS.notifications} state={{ homePath }}>
             알림
             {home.hasNewNotification && (
               <span className="absolute -top-[5px] -right-[4px] size-[9px] rounded-full bg-[#ef4444]">

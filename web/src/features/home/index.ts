@@ -1,4 +1,4 @@
-export { getDaysTogether, toDateString } from './lib/homeDate';
+export { getDaysTogether } from './lib/homeDate';
 export { getHomeMock } from './model/homeMock';
 export type { HomeData, HomeSchedule } from './model/types';
 export { useDisconnectNotice } from './model/useDisconnectNotice';
