@@ -7,4 +7,5 @@ export default [
   route('login', 'routes/login.tsx'),
   route('signup/profile', 'routes/signup-profile.tsx'),
   route('signup/couple-date', 'routes/signup-couple-date.tsx'),
+  route('couple-connect', 'routes/couple-connect.tsx'),
 ] satisfies RouteConfig;
