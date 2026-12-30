@@ -7,12 +7,6 @@ function toDayNumber(date: string) {
   return Date.UTC(year, month - 1, day) / DAY_IN_MS;
 }
 
-export function toDateString(date: Date) {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
-
 /** 만난 날을 1일로 셉니다. */
 export function getDaysTogether(startedOn: string, today: string) {
   return toDayNumber(today) - toDayNumber(startedOn) + 1;

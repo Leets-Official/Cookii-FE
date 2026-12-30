@@ -1,4 +1,4 @@
-import { toDateString } from '../lib/homeDate';
+import { toDateString } from '@/shared/lib';
 import type { HomeData } from './types';
 
 export type HomeMockName =
