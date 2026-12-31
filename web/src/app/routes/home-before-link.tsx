@@ -9,8 +9,9 @@ export default function HomeBeforeLinkRoute() {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <Header>
+        {/* 연결 전에는 연인 소식이 없어서, API 연동 전까지 빈 목록을 엽니다. */}
         <HeaderButton asChild>
-          <Link to={PATHS.notifications} state={{ homePath: PATHS.homeBeforeLink }}>
+          <Link to={`${PATHS.notifications}?mock=empty`} state={{ homePath: PATHS.homeBeforeLink }}>
             알림
           </Link>
         </HeaderButton>
