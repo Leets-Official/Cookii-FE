@@ -8,6 +8,7 @@ import { DateGroupHeader } from './DateGroupHeader';
 
 interface AlbumOverviewProps {
   connected: boolean;
+  empty: boolean;
 }
 
 function AlbumDateList({ records, search }: { records: AlbumRecord[]; search: string }) {
@@ -61,7 +62,7 @@ function AlbumConnectionBackdrop() {
   );
 }
 
-export function AlbumOverview({ connected }: AlbumOverviewProps) {
+export function AlbumOverview({ connected, empty }: AlbumOverviewProps) {
   const { search } = useLocation();
   const records = useAlbumStore((state) => state.records);
 
@@ -90,7 +91,19 @@ export function AlbumOverview({ connected }: AlbumOverviewProps) {
             </div>
           </>
         )}
-        {connected && <AlbumDateList records={records} search={search} />}
+        {connected && (empty || records.length === 0) && (
+          <div className="flex flex-1 flex-col items-center justify-center gap-2.5 px-6 pb-14 text-center">
+            <p className="text-sm leading-5 font-bold">아직 남긴 순간이 없어요.</p>
+            <p className="text-[13px] leading-5 text-muted-foreground">
+              일정을 등록해서 그날의 순간을
+              <br />
+              남겨 보세요.
+            </p>
+          </div>
+        )}
+        {connected && !empty && records.length > 0 && (
+          <AlbumDateList records={records} search={search} />
+        )}
       </main>
       <BottomNav
         className="sticky bottom-0 shrink-0"

@@ -6,5 +6,7 @@ export default function AlbumRoute() {
   const [searchParams] = useSearchParams();
   const mock = searchParams.get('mock');
 
-  return <AlbumOverview connected={getSessionMock(mock) !== 'not-connected'} />;
+  return (
+    <AlbumOverview connected={getSessionMock(mock) !== 'not-connected'} empty={mock === 'empty'} />
+  );
 }
