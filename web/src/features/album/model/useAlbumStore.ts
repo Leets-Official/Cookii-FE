@@ -5,6 +5,7 @@ import type { AlbumRecord } from './types';
 interface AlbumState {
   records: AlbumRecord[];
   representativeByDate: Record<string, string>;
+  saveComment: (record: AlbumRecord, comment: string) => void;
   setRepresentative: (record: AlbumRecord) => void;
 }
 
@@ -12,6 +13,12 @@ interface AlbumState {
 export const useAlbumStore = create<AlbumState>((set) => ({
   records: getAlbumMock(new Date()),
   representativeByDate: {},
+  saveComment: (record, comment) =>
+    set((state) => ({
+      records: state.records.map((item) =>
+        item.id === record.id ? { ...item, myComment: comment } : item,
+      ),
+    })),
   setRepresentative: (record) =>
     set((state) => ({
       representativeByDate: { ...state.representativeByDate, [record.date]: record.id },

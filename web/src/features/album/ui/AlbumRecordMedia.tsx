@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ImageWithFallback } from '@/shared/ui';
+import editPlaceholder from '../assets/record_edit_placeholder.svg';
 import detailPlaceholder from '../assets/record_placeholder.svg';
 import type { AlbumRecord } from '../model/types';
 
@@ -8,6 +9,7 @@ interface AlbumRecordMediaProps {
   record: AlbumRecord;
   position: number;
   total: number;
+  editing: boolean;
   onPrevious?: () => void;
   onNext?: () => void;
 }
@@ -16,13 +18,15 @@ export function AlbumRecordMedia({
   record,
   position,
   total,
+  editing,
   onPrevious,
   onNext,
 }: AlbumRecordMediaProps) {
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const placeholder = editing ? editPlaceholder : detailPlaceholder;
   const fallback = (
     <div className="relative w-full bg-zinc-800">
-      <img src={detailPlaceholder} alt="" className="block h-auto w-full" />
+      <img src={placeholder} alt="" className="block h-auto w-full" />
       <p className="absolute inset-0 grid place-items-center px-4 text-center text-[13px] text-zinc-400">
         선택한 사진 또는 영상
       </p>
