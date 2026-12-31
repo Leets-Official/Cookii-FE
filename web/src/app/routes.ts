@@ -6,4 +6,5 @@ export default [
   route('notifications', 'routes/notifications.tsx'),
   route('album', 'routes/album.tsx'),
   route('album/:date', 'routes/album-day.tsx'),
+  route('record/:recordId', 'routes/album-record.tsx'),
 ] satisfies RouteConfig;

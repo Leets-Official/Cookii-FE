@@ -1,0 +1,126 @@
+import { Link, useLocation, useNavigate } from 'react-router';
+import samplePhoto from '@/shared/assets/ui/media_placeholder.svg';
+import { PATHS } from '@/shared/constants';
+import { Button, Header, HeaderTextButton } from '@/shared/ui';
+import { formatAlbumDate } from '../lib/albumDate';
+import { ALBUM_OWNER_NAMES, type AlbumRecord } from '../model/types';
+import { useAlbumStore } from '../model/useAlbumStore';
+import { AlbumRecordMedia } from './AlbumRecordMedia';
+
+function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings: AlbumRecord[] }) {
+  const navigate = useNavigate();
+  const { search, state: locationState } = useLocation();
+  const representativeId = useAlbumStore((album) => album.representativeByDate[record.date]);
+  const setRepresentative = useAlbumStore((album) => album.setRepresentative);
+  const fromDay = (locationState as { fromDay?: boolean } | null)?.fromDay;
+  const position = siblings.findIndex((sibling) => sibling.id === record.id);
+  const isRepresentative = representativeId === record.id;
+  const downloadUrl = record.mediaUrl ?? (record.kind === 'photo' ? samplePhoto : undefined);
+
+  function goToDay() {
+    if (fromDay) void navigate(-1);
+    else void navigate(`${PATHS.albumDay(record.date)}${search}`, { replace: true });
+  }
+
+  return (
+    <div className="min-h-dvh bg-zinc-900">
+      <div className="mx-auto min-h-dvh w-full max-w-[402px] text-white">
+        <Header className="relative h-16 border-0 bg-transparent" onBack={goToDay}>
+          <div className="pointer-events-none absolute inset-x-16 flex flex-col items-center gap-0.5 text-center">
+            <h1 className="text-sm leading-5 font-bold">{formatAlbumDate(record.date)}</h1>
+            <p className="text-[11px] leading-4 text-zinc-400">
+              {[record.time, record.place, ALBUM_OWNER_NAMES[record.owner]]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          </div>
+          <HeaderTextButton className="text-[13px] text-zinc-400" aria-disabled="true">
+            삭제
+          </HeaderTextButton>
+        </Header>
+
+        <main>
+          <AlbumRecordMedia record={record} position={position + 1} total={siblings.length} />
+
+          <div className="px-6 pt-3 pb-8">
+            <dl className="space-y-1.5 text-[13px] leading-6">
+              <div className="grid grid-cols-[34px_1fr] gap-3">
+                <dt className="font-bold">{ALBUM_OWNER_NAMES.me}</dt>
+                <dd className="text-zinc-400">한마디 남기기</dd>
+              </div>
+              <div className="grid grid-cols-[34px_1fr] gap-3">
+                <dt className="font-bold">{ALBUM_OWNER_NAMES.partner}</dt>
+                <dd className="wrap-anywhere">
+                  {record.partnerComment || (
+                    <span className="text-zinc-400">아직 남긴 한마디가 없어요.</span>
+                  )}
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-6 grid gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="cta"
+                className="h-[46px] border border-zinc-500 bg-transparent text-sm text-white hover:bg-zinc-800 hover:text-white"
+                aria-pressed={isRepresentative}
+                onClick={() => setRepresentative(record)}
+              >
+                {isRepresentative ? '대표 사진으로 설정됨' : '대표 사진으로 정하기'}
+              </Button>
+              {downloadUrl ? (
+                <Button
+                  asChild
+                  size="cta"
+                  className="h-[46px] border border-zinc-300 bg-white text-sm text-zinc-900 hover:bg-zinc-100"
+                >
+                  <a
+                    href={downloadUrl}
+                    download={record.mediaUrl ? true : `cookii-${record.id}.svg`}
+                  >
+                    기기에 저장하기
+                  </a>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  size="cta"
+                  className="h-[46px] border border-zinc-300 bg-white text-sm text-zinc-900 hover:bg-zinc-100"
+                  aria-disabled="true"
+                >
+                  기기에 저장하기
+                </Button>
+              )}
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+export function AlbumRecordDetail({ recordId }: { recordId?: string }) {
+  const records = useAlbumStore((state) => state.records);
+  const { search } = useLocation();
+  const record = records.find((item) => item.id === recordId);
+
+  if (!record || record.owner !== 'me') {
+    return (
+      <main className="grid min-h-dvh place-content-center gap-4 px-6 text-center">
+        <h1 className="font-bold">기록을 찾을 수 없어요.</h1>
+        <Button asChild size="cta-sm">
+          <Link to={`${PATHS.album}${search}`}>앨범으로 돌아가기</Link>
+        </Button>
+      </main>
+    );
+  }
+
+  return (
+    <AlbumRecordViewer
+      key={record.id}
+      record={record}
+      siblings={records.filter((item) => item.date === record.date)}
+    />
+  );
+}
