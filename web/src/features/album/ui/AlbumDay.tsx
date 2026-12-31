@@ -6,7 +6,12 @@ import { formatAlbumDate } from '../lib/albumDate';
 import { ALBUM_OWNER_NAMES, DAILY_RECORD_LIMIT } from '../model/types';
 import { useAlbumStore } from '../model/useAlbumStore';
 
-export function AlbumDay({ date }: { date: string }) {
+interface AlbumDayProps {
+  date: string;
+  readOnly: boolean;
+}
+
+export function AlbumDay({ date, readOnly }: AlbumDayProps) {
   const { search, state } = useLocation();
   const navigate = useNavigate();
   const records = useAlbumStore((album) => album.records).filter((record) => record.date === date);
@@ -52,7 +57,8 @@ export function AlbumDay({ date }: { date: string }) {
             size="cta"
             variant="outline"
             className="rounded-xl border border-border text-sm"
-            aria-disabled={!atLimit}
+            disabled={readOnly}
+            aria-disabled={readOnly || !atLimit}
             onClick={atLimit ? () => setLimitOpen(true) : undefined}
           >
             기록 추가

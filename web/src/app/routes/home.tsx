@@ -34,7 +34,10 @@ export default function HomeRoute() {
           <Link to={PATHS.questions}>목록</Link>
         </HeaderButton>
         <HeaderButton asChild>
-          <Link to={PATHS.notifications} state={{ homePath }}>
+          <Link
+            to={isDisconnected ? `${PATHS.notifications}${search}` : PATHS.notifications}
+            state={{ homePath }}
+          >
             알림
             {home.hasNewNotification && (
               <span className="absolute -top-[5px] -right-[4px] size-[9px] rounded-full bg-[#ef4444]">

@@ -5,8 +5,13 @@ import { getSessionMock } from '@/features/session';
 export default function AlbumRoute() {
   const [searchParams] = useSearchParams();
   const mock = searchParams.get('mock');
+  const sessionStatus = getSessionMock(mock);
 
   return (
-    <AlbumOverview connected={getSessionMock(mock) !== 'not-connected'} empty={mock === 'empty'} />
+    <AlbumOverview
+      connected={sessionStatus !== 'not-connected'}
+      empty={mock === 'empty'}
+      readOnly={sessionStatus === 'disconnected'}
+    />
   );
 }

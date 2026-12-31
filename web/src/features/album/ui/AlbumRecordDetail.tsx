@@ -12,7 +12,13 @@ type RecordDialog =
   | { type: 'delete' | 'partner-deleted' }
   | { type: 'save-failed' | 'delete-failed'; retry: () => void };
 
-function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings: AlbumRecord[] }) {
+interface AlbumRecordViewerProps {
+  record: AlbumRecord;
+  siblings: AlbumRecord[];
+  readOnly: boolean;
+}
+
+function AlbumRecordViewer({ record, siblings, readOnly }: AlbumRecordViewerProps) {
   const navigate = useNavigate();
   const { search, state: locationState } = useLocation();
   const [searchParams] = useSearchParams();
@@ -97,7 +103,8 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
           </div>
           {isMine && (
             <HeaderTextButton
-              className="text-[13px] text-zinc-400"
+              className="text-[13px] text-zinc-400 disabled:opacity-50"
+              disabled={readOnly}
               onClick={() => setDialog({ type: 'delete' })}
             >
               삭제
@@ -124,7 +131,8 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
                     <button
                       type="button"
                       aria-label={record.myComment ? '내 한마디 수정' : '한마디 남기기'}
-                      className="block w-full rounded-sm text-left wrap-anywhere text-zinc-400 focus-visible:ring-3"
+                      className="block w-full rounded-sm text-left wrap-anywhere text-zinc-400 focus-visible:ring-3 disabled:text-zinc-500"
+                      disabled={readOnly}
                       onClick={() => setDraft(record.myComment ?? '')}
                     >
                       {record.myComment ? (
@@ -193,6 +201,7 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
                   variant="outline"
                   size="cta"
                   className="h-[46px] border border-zinc-500 bg-transparent text-sm text-white hover:bg-zinc-800 hover:text-white"
+                  disabled={readOnly}
                   aria-pressed={isRepresentative}
                   onClick={() => trySave(() => setRepresentative(record))}
                 >
@@ -255,7 +264,12 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
   );
 }
 
-export function AlbumRecordDetail({ recordId }: { recordId?: string }) {
+interface AlbumRecordDetailProps {
+  recordId?: string;
+  readOnly: boolean;
+}
+
+export function AlbumRecordDetail({ recordId, readOnly }: AlbumRecordDetailProps) {
   const records = useAlbumStore((state) => state.records);
   const { search } = useLocation();
   const record = records.find((item) => item.id === recordId);
@@ -273,9 +287,10 @@ export function AlbumRecordDetail({ recordId }: { recordId?: string }) {
 
   return (
     <AlbumRecordViewer
-      key={record.id}
+      key={`${record.id}:${readOnly}`}
       record={record}
       siblings={records.filter((item) => item.date === record.date)}
+      readOnly={readOnly}
     />
   );
 }

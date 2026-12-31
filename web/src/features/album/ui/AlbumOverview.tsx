@@ -9,6 +9,7 @@ import { DateGroupHeader } from './DateGroupHeader';
 interface AlbumOverviewProps {
   connected: boolean;
   empty: boolean;
+  readOnly: boolean;
 }
 
 function AlbumDateList({ records, search }: { records: AlbumRecord[]; search: string }) {
@@ -62,7 +63,7 @@ function AlbumConnectionBackdrop() {
   );
 }
 
-export function AlbumOverview({ connected, empty }: AlbumOverviewProps) {
+export function AlbumOverview({ connected, empty, readOnly }: AlbumOverviewProps) {
   const { search } = useLocation();
   const records = useAlbumStore((state) => state.records);
 
@@ -108,7 +109,7 @@ export function AlbumOverview({ connected, empty }: AlbumOverviewProps) {
       <BottomNav
         className="sticky bottom-0 shrink-0"
         activeTab="album"
-        camera={{ disabled: !connected }}
+        camera={{ disabled: !connected || readOnly }}
         paths={{
           question: `${PATHS.home}${search}`,
           schedule: PATHS.schedule,
