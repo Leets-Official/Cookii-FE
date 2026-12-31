@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useBlocker, useNavigate, useSearchParams } from 'react-router';
 import { CoupleDateForm, useSignupStore } from '@/features/signup';
 import { PATHS } from '@/shared/constants';
 import { useMockRequest } from '@/shared/lib';
@@ -27,9 +27,12 @@ export default function SignupCoupleDateRoute() {
     },
   });
 
+  // 요청 중에 나가면 가입이 끝난 뒤 화면이 다시 바뀌므로, 휴대폰의 뒤로 가기도 막습니다.
+  useBlocker(({ historyAction }) => signup.isPending && historyAction === 'POP');
+
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <Header onBack={handleBack} />
+      <Header onBack={handleBack} isBackDisabled={signup.isPending} />
       <main className="flex flex-1 flex-col">
         <CoupleDateForm onNext={() => !signup.isPending && signup.mutate()} />
       </main>

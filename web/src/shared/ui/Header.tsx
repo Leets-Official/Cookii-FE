@@ -4,6 +4,7 @@ import { cn } from '@/shared/lib/utils';
 
 interface HeaderProps {
   onBack?: () => void;
+  isBackDisabled?: boolean;
   children?: ReactNode;
   className?: string;
 }
@@ -15,7 +16,7 @@ interface HeaderProps {
  * - Header_Home_Action: HeaderButton 1개
  * - Header_Home_Connected: HeaderButton 2개
  */
-export function Header({ onBack, children, className }: HeaderProps) {
+export function Header({ onBack, isBackDisabled, children, className }: HeaderProps) {
   return (
     <header className={cn('flex h-14 w-full items-center border-b bg-background pt-px', className)}>
       {onBack && (
@@ -23,6 +24,7 @@ export function Header({ onBack, children, className }: HeaderProps) {
           type="button"
           aria-label="뒤로 가기"
           className="ml-3 flex size-11 items-center justify-center rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          disabled={isBackDisabled}
           onClick={onBack}
         >
           <svg
