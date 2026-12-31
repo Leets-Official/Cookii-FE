@@ -1,10 +1,14 @@
 import { Link, useLocation } from 'react-router';
 import { PATHS } from '@/shared/constants';
-import { BottomNav, MediaThumb } from '@/shared/ui';
+import { BottomNav, Button, MediaThumb } from '@/shared/ui';
 import { formatAlbumDate } from '../lib/albumDate';
 import { DAILY_RECORD_LIMIT, type AlbumRecord } from '../model/types';
 import { useAlbumStore } from '../model/useAlbumStore';
 import { DateGroupHeader } from './DateGroupHeader';
+
+interface AlbumOverviewProps {
+  connected: boolean;
+}
 
 function AlbumDateList({ records, search }: { records: AlbumRecord[]; search: string }) {
   const groups = new Map<string, AlbumRecord[]>();
@@ -36,20 +40,62 @@ function AlbumDateList({ records, search }: { records: AlbumRecord[]; search: st
   );
 }
 
-export function AlbumOverview() {
+function AlbumConnectionBackdrop() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-5 px-6 pb-6">
+      {['12월 25일 금요일', '12월 24일 목요일', '12월 22일 화요일'].map((date, index) => (
+        <div key={date}>
+          <DateGroupHeader date={date} count={index === 0 ? 1 : 3} className="mb-2.5" />
+          <div className="grid grid-cols-3 gap-2">
+            <MediaThumb className="w-full" />
+            {index > 0 && (
+              <>
+                <MediaThumb className="w-full" />
+                <MediaThumb className="w-full" />
+              </>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AlbumOverview({ connected }: AlbumOverviewProps) {
   const { search } = useLocation();
   const records = useAlbumStore((state) => state.records);
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col bg-background">
       <main className="relative flex flex-1 flex-col">
-        <h1 className="px-6 pt-6 pb-5 text-xl leading-7 font-bold">앨범</h1>
-        <AlbumDateList records={records} search={search} />
+        <h1
+          className={`px-6 pt-6 pb-5 text-xl leading-7 font-bold ${connected ? '' : 'opacity-20'}`}
+        >
+          앨범
+        </h1>
+        {!connected && (
+          <>
+            <div className="pointer-events-none opacity-20">
+              <AlbumConnectionBackdrop />
+            </div>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
+              <p className="text-base leading-6 font-bold break-keep">
+                커플 연결 후 연인과
+                <br />
+                둘만의 앨범을 채워 보세요
+              </p>
+              <Button type="button" size="cta-sm" aria-disabled="true">
+                연결하기
+              </Button>
+            </div>
+          </>
+        )}
+        {connected && <AlbumDateList records={records} search={search} />}
       </main>
       <BottomNav
         className="sticky bottom-0 shrink-0"
         activeTab="album"
-        camera={{}}
+        camera={{ disabled: !connected }}
         paths={{
           question: `${PATHS.home}${search}`,
           schedule: PATHS.schedule,

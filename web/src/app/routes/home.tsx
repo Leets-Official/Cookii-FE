@@ -88,7 +88,7 @@ export default function HomeRoute() {
           question: PATHS.home,
           schedule: PATHS.schedule,
           record: getEditPath(PATHS.record),
-          album: PATHS.album,
+          album: `${PATHS.album}${search}`,
           my: PATHS.my,
         }}
       />
