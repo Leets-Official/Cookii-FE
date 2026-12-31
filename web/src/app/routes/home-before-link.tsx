@@ -1,10 +1,15 @@
-import { Link } from 'react-router';
+import { Link, Navigate } from 'react-router';
+import { useCoupleLinkStore } from '@/features/couple-link';
 import { getHomeMock, HomeCoupleHeading } from '@/features/home';
 import { PATHS } from '@/shared/constants';
 import { BottomNav, Button, Header, HeaderButton } from '@/shared/ui';
 
 export default function HomeBeforeLinkRoute() {
   const { myName } = getHomeMock(null);
+  const isConnected = useCoupleLinkStore((state) => state.isConnected);
+
+  // 연결한 뒤 뒤로 가기로 돌아와도 연결 전 홈을 다시 열지 않습니다.
+  if (isConnected) return <Navigate to={PATHS.home} replace />;
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">

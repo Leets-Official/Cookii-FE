@@ -1,13 +1,15 @@
-import { Link, useNavigate, useSearchParams } from 'react-router';
-import { ConnectCodeForm, InviteCodeDisplay } from '@/features/couple-link';
+import { Link, Navigate, useSearchParams } from 'react-router';
+import { ConnectCodeForm, InviteCodeDisplay, useCoupleLinkStore } from '@/features/couple-link';
 import { PATHS } from '@/shared/constants';
 import { Button, Header } from '@/shared/ui';
 
 const MOCK_MY_CODE = '482913';
 
 export default function CoupleConnectRoute() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { isConnected, setIsConnected } = useCoupleLinkStore();
+
+  if (isConnected) return <Navigate to={PATHS.home} replace />;
 
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -29,10 +31,7 @@ export default function CoupleConnectRoute() {
           </Button>
         </div>
         <div className="mt-12 border-b-2 border-input pb-12">
-          <ConnectCodeForm
-            mock={searchParams.get('mock')}
-            onConnect={() => void navigate(PATHS.home, { replace: true })}
-          />
+          <ConnectCodeForm mock={searchParams.get('mock')} onConnect={() => setIsConnected(true)} />
         </div>
         <Button asChild size="cta" variant="tertiary" className="mt-[23px]">
           <Link to={PATHS.homeBeforeLink} replace>

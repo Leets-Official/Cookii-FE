@@ -8,6 +8,7 @@ import {
   SocialLoginButtons,
   type LoginProvider,
 } from '@/features/auth';
+import { useCoupleLinkStore } from '@/features/couple-link';
 import { useSignupStore } from '@/features/signup';
 import { PATHS } from '@/shared/constants';
 import { useMockRequest } from '@/shared/lib';
@@ -30,6 +31,7 @@ export default function LoginRoute() {
     },
     onSuccess: ({ provider, result }) => {
       saveLastLoginProvider(provider);
+      useCoupleLinkStore.getState().setIsConnected(result === 'connected');
 
       if (result === 'connected') {
         void navigate(PATHS.home, { replace: true });
