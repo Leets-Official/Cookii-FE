@@ -26,9 +26,13 @@ export function AlbumDay({ date }: { date: string }) {
         <h1 className="text-xl leading-7 font-bold">{formatAlbumDate(date)}</h1>
         <p className="mt-0.5 text-xs leading-4 text-muted-foreground">{records.length}개의 기록</p>
         <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-5">
-          {records.map((record) => {
-            const preview = (
-              <>
+          {records.map((record) => (
+            <li key={record.id} className="min-w-0">
+              <Link
+                to={`${PATHS.recordDetail(record.id)}${search}`}
+                state={{ fromDay: true }}
+                className="block rounded-lg outline-none focus-visible:ring-3"
+              >
                 <div className="relative">
                   <MediaThumb src={record.thumbnailUrl} className="w-full" />
                   <span className="absolute inset-0 grid place-items-center px-2 text-center text-xs text-muted-foreground">
@@ -38,25 +42,9 @@ export function AlbumDay({ date }: { date: string }) {
                 <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
                   {ALBUM_OWNER_NAMES[record.owner]} · {record.time}
                 </p>
-              </>
-            );
-
-            return (
-              <li key={record.id} className="min-w-0">
-                {record.owner === 'me' ? (
-                  <Link
-                    to={`${PATHS.recordDetail(record.id)}${search}`}
-                    state={{ fromDay: true }}
-                    className="block rounded-lg outline-none focus-visible:ring-3"
-                  >
-                    {preview}
-                  </Link>
-                ) : (
-                  preview
-                )}
-              </li>
-            );
-          })}
+              </Link>
+            </li>
+          ))}
         </ul>
         <div className="mt-auto pt-6 pb-8">
           <Button

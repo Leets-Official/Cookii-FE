@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ImageWithFallback } from '@/shared/ui';
 import detailPlaceholder from '../assets/record_placeholder.svg';
 import type { AlbumRecord } from '../model/types';
@@ -6,9 +8,18 @@ interface AlbumRecordMediaProps {
   record: AlbumRecord;
   position: number;
   total: number;
+  onPrevious?: () => void;
+  onNext?: () => void;
 }
 
-export function AlbumRecordMedia({ record, position, total }: AlbumRecordMediaProps) {
+export function AlbumRecordMedia({
+  record,
+  position,
+  total,
+  onPrevious,
+  onNext,
+}: AlbumRecordMediaProps) {
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const fallback = (
     <div className="relative w-full bg-zinc-800">
       <img src={detailPlaceholder} alt="" className="block h-auto w-full" />
@@ -19,7 +30,28 @@ export function AlbumRecordMedia({ record, position, total }: AlbumRecordMediaPr
   );
 
   return (
-    <div className="relative bg-zinc-800">
+    <div
+      className="group relative touch-pan-y bg-zinc-800"
+      onTouchStart={(event) => {
+        const touch = event.touches.item(0);
+        touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+      }}
+      onTouchEnd={(event) => {
+        const start = touchStart.current;
+        const touch = event.changedTouches.item(0);
+        touchStart.current = null;
+        if (!start || !touch) return;
+
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+        if (dx > 0) onPrevious?.();
+        else onNext?.();
+      }}
+      onTouchCancel={() => {
+        touchStart.current = null;
+      }}
+    >
       {record.kind === 'video' && record.mediaUrl ? (
         <video
           aria-label="기록 영상"
@@ -43,6 +75,26 @@ export function AlbumRecordMedia({ record, position, total }: AlbumRecordMediaPr
       >
         {position} / {total}
       </p>
+      {onPrevious && (
+        <button
+          type="button"
+          aria-label="이전 기록"
+          className="absolute top-1/2 left-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-zinc-900/80 text-white opacity-0 focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
+          onClick={onPrevious}
+        >
+          <ChevronLeft aria-hidden="true" className="size-5" />
+        </button>
+      )}
+      {onNext && (
+        <button
+          type="button"
+          aria-label="다음 기록"
+          className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-zinc-900/80 text-white opacity-0 focus-visible:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
+          onClick={onNext}
+        >
+          <ChevronRight aria-hidden="true" className="size-5" />
+        </button>
+      )}
     </div>
   );
 }

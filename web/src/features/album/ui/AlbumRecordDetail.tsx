@@ -14,12 +14,19 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
   const setRepresentative = useAlbumStore((album) => album.setRepresentative);
   const fromDay = (locationState as { fromDay?: boolean } | null)?.fromDay;
   const position = siblings.findIndex((sibling) => sibling.id === record.id);
+  const previous = siblings[position - 1];
+  const next = siblings[position + 1];
+  const isMine = record.owner === 'me';
   const isRepresentative = representativeId === record.id;
   const downloadUrl = record.mediaUrl ?? (record.kind === 'photo' ? samplePhoto : undefined);
 
   function goToDay() {
     if (fromDay) void navigate(-1);
     else void navigate(`${PATHS.albumDay(record.date)}${search}`, { replace: true });
+  }
+
+  function showRecord(id: string) {
+    void navigate(`${PATHS.recordDetail(id)}${search}`, { replace: true, state: locationState });
   }
 
   return (
@@ -34,13 +41,21 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
                 .join(' · ')}
             </p>
           </div>
-          <HeaderTextButton className="text-[13px] text-zinc-400" aria-disabled="true">
-            삭제
-          </HeaderTextButton>
+          {isMine && (
+            <HeaderTextButton className="text-[13px] text-zinc-400" aria-disabled="true">
+              삭제
+            </HeaderTextButton>
+          )}
         </Header>
 
         <main>
-          <AlbumRecordMedia record={record} position={position + 1} total={siblings.length} />
+          <AlbumRecordMedia
+            record={record}
+            position={position + 1}
+            total={siblings.length}
+            onPrevious={previous ? () => showRecord(previous.id) : undefined}
+            onNext={next ? () => showRecord(next.id) : undefined}
+          />
 
           <div className="px-6 pt-3 pb-8">
             <dl className="space-y-1.5 text-[13px] leading-6">
@@ -105,7 +120,7 @@ export function AlbumRecordDetail({ recordId }: { recordId?: string }) {
   const { search } = useLocation();
   const record = records.find((item) => item.id === recordId);
 
-  if (!record || record.owner !== 'me') {
+  if (!record) {
     return (
       <main className="grid min-h-dvh place-content-center gap-4 px-6 text-center">
         <h1 className="font-bold">기록을 찾을 수 없어요.</h1>
