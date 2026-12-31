@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
+import { Camera } from 'lucide-react';
 import { Link } from 'react-router';
 import { cn } from '@/shared/lib/utils';
+import { Button } from './button';
 
 export type BottomNavTab = 'question' | 'schedule' | 'record' | 'album' | 'my';
 
 interface BottomNavProps {
   activeTab: BottomNavTab;
   paths: Record<BottomNavTab, string>;
+  camera?: { disabled?: boolean; onClick?: () => void };
   className?: string;
 }
 
@@ -103,7 +106,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   },
 ];
 
-export function BottomNav({ activeTab, paths, className }: BottomNavProps) {
+export function BottomNav({ activeTab, paths, camera, className }: BottomNavProps) {
   return (
     <nav
       aria-label="주요 메뉴"
@@ -111,6 +114,24 @@ export function BottomNav({ activeTab, paths, className }: BottomNavProps) {
     >
       {BOTTOM_NAV_ITEMS.map(({ tab, label, icon, activeIcon }) => {
         const isActive = tab === activeTab;
+
+        if (tab === 'record' && camera) {
+          return (
+            <div key={tab} className="flex flex-1 justify-center pt-[7px]">
+              <Button
+                type="button"
+                size="icon"
+                aria-label="카메라"
+                aria-disabled={!camera.onClick}
+                className="size-12 rounded-full disabled:text-primary-foreground"
+                disabled={camera.disabled}
+                onClick={camera.onClick}
+              >
+                <Camera aria-hidden="true" className="size-5" />
+              </Button>
+            </div>
+          );
+        }
 
         return (
           <Link
@@ -133,7 +154,7 @@ export function BottomNav({ activeTab, paths, className }: BottomNavProps) {
             >
               {isActive ? activeIcon : icon}
             </svg>
-            {label}
+            {camera && tab === 'question' ? '홈' : label}
           </Link>
         );
       })}

@@ -4,4 +4,5 @@ export default [
   index('routes/home.tsx'),
   route('splash', 'routes/splash.tsx'),
   route('notifications', 'routes/notifications.tsx'),
+  route('album', 'routes/album.tsx'),
 ] satisfies RouteConfig;

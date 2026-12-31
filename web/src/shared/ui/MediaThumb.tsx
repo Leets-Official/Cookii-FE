@@ -15,7 +15,15 @@ export function MediaThumb({ src, alt = '', className }: MediaThumbProps) {
         src={src}
         alt={alt}
         className="block size-full rounded-lg object-cover"
-        fallback={<img src={placeholder} alt={alt} width="108" height="108" className="block" />}
+        fallback={
+          <img
+            src={placeholder}
+            alt={alt}
+            width="108"
+            height="108"
+            className="block h-auto w-full"
+          />
+        }
       />
     </span>
   );
