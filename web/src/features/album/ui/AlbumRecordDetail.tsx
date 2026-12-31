@@ -9,7 +9,8 @@ import { useAlbumStore } from '../model/useAlbumStore';
 import { AlbumRecordMedia } from './AlbumRecordMedia';
 
 type RecordDialog =
-  { type: 'delete' } | { type: 'save-failed' | 'delete-failed'; retry: () => void };
+  | { type: 'delete' | 'partner-deleted' }
+  | { type: 'save-failed' | 'delete-failed'; retry: () => void };
 
 function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings: AlbumRecord[] }) {
   const navigate = useNavigate();
@@ -47,7 +48,10 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
   }
 
   function trySave(save: () => void, retry = false) {
-    if (mock === 'save-failed' && !retry) {
+    if (!isMine && mock === 'partner-deleted') {
+      setDraft(null);
+      setDialog({ type: 'partner-deleted' });
+    } else if (mock === 'save-failed' && !retry) {
       setDialog({ type: 'save-failed', retry: () => trySave(save, true) });
     } else {
       save();
@@ -63,11 +67,13 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
   }
 
   function dismissDialog() {
+    if (dialog?.type === 'partner-deleted') finishDelete();
     setDialog((current) => (current === dialog ? null : current));
   }
 
   const dialogTitle = {
     delete: '기록을 삭제할까요?',
+    'partner-deleted': '연인이 삭제한 기록이에요',
     'save-failed': '저장하지 못했어요',
     'delete-failed': '삭제하지 못했어요',
   };
@@ -237,8 +243,8 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
                 ? '인터넷 연결을 확인하고 다시 시도해 주세요.'
                 : undefined
           }
-          cancelLabel={dialog.type === 'delete' ? '취소' : '닫기'}
-          confirmLabel={dialog.type === 'delete' ? '삭제' : '다시 시도'}
+          cancelLabel={dialog.type === 'delete' ? '취소' : isFailure ? '닫기' : undefined}
+          confirmLabel={dialog.type === 'delete' ? '삭제' : isFailure ? '다시 시도' : '확인'}
           onConfirm={() => {
             if (dialog.type === 'delete') confirmDelete();
             else if ('retry' in dialog) dialog.retry();
