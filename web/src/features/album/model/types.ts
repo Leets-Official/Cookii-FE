@@ -11,6 +11,7 @@ export interface AlbumRecord {
   thumbnailUrl?: string;
   myComment?: string;
   partnerComment?: string;
+  usedInMemoryQuestion?: boolean;
 }
 
 export const ALBUM_OWNER_NAMES: Record<AlbumOwner, string> = { me: '사이', partner: '연인' };

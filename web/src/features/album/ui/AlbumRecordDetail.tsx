@@ -230,7 +230,9 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
           title={dialogTitle[dialog.type]}
           description={
             dialog.type === 'delete'
-              ? deleteDescription
+              ? record.usedInMemoryQuestion
+                ? `${deleteDescription}\n추억 질문에서도 사라져요.`
+                : deleteDescription
               : isFailure
                 ? '인터넷 연결을 확인하고 다시 시도해 주세요.'
                 : undefined

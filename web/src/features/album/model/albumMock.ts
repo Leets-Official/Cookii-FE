@@ -39,6 +39,7 @@ export function getAlbumMock(now: Date): AlbumRecord[] {
       time: '오후 6:20',
       owner: 'me',
       kind: 'photo',
+      usedInMemoryQuestion: true,
     },
     { id: '4', date: previousDate, time: '오후 4:25', owner: 'partner', kind: 'photo' },
     { id: '5', date: previousDate, time: '오후 6:20', owner: 'me', kind: 'photo' },
