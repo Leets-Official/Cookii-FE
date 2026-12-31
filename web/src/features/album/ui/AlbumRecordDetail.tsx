@@ -8,9 +8,8 @@ import { ALBUM_OWNER_NAMES, COMMENT_LIMIT, type AlbumRecord } from '../model/typ
 import { useAlbumStore } from '../model/useAlbumStore';
 import { AlbumRecordMedia } from './AlbumRecordMedia';
 
-interface RecordDialog {
-  retry: () => void;
-}
+type RecordDialog =
+  { type: 'delete' } | { type: 'save-failed' | 'delete-failed'; retry: () => void };
 
 function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings: AlbumRecord[] }) {
   const navigate = useNavigate();
@@ -22,6 +21,7 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
   const representativeId = useAlbumStore((album) => album.representativeByDate[record.date]);
   const saveComment = useAlbumStore((album) => album.saveComment);
   const setRepresentative = useAlbumStore((album) => album.setRepresentative);
+  const removeRecord = useAlbumStore((album) => album.removeRecord);
   const mock = searchParams.get('mock');
   const fromDay = (locationState as { fromDay?: boolean } | null)?.fromDay;
   const position = siblings.findIndex((sibling) => sibling.id === record.id);
@@ -41,13 +41,38 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
     void navigate(`${PATHS.recordDetail(id)}${search}`, { replace: true, state: locationState });
   }
 
+  function finishDelete() {
+    removeRecord(record);
+    goToDay();
+  }
+
   function trySave(save: () => void, retry = false) {
     if (mock === 'save-failed' && !retry) {
-      setDialog({ retry: () => trySave(save, true) });
+      setDialog({ type: 'save-failed', retry: () => trySave(save, true) });
     } else {
       save();
     }
   }
+
+  function confirmDelete() {
+    if (mock === 'delete-failed') {
+      setDialog({ type: 'delete-failed', retry: finishDelete });
+    } else {
+      finishDelete();
+    }
+  }
+
+  function dismissDialog() {
+    setDialog((current) => (current === dialog ? null : current));
+  }
+
+  const dialogTitle = {
+    delete: '기록을 삭제할까요?',
+    'save-failed': '저장하지 못했어요',
+    'delete-failed': '삭제하지 못했어요',
+  };
+  const isFailure = dialog?.type === 'save-failed' || dialog?.type === 'delete-failed';
+  const deleteDescription = '연인의 앨범에서도 사라지고\n되돌릴 수 없어요.';
 
   return (
     <div className="min-h-dvh bg-zinc-900">
@@ -65,7 +90,10 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
             </p>
           </div>
           {isMine && (
-            <HeaderTextButton className="text-[13px] text-zinc-400" aria-disabled="true">
+            <HeaderTextButton
+              className="text-[13px] text-zinc-400"
+              onClick={() => setDialog({ type: 'delete' })}
+            >
               삭제
             </HeaderTextButton>
           )}
@@ -197,13 +225,22 @@ function AlbumRecordViewer({ record, siblings }: { record: AlbumRecord; siblings
         <ConfirmModal
           open
           onOpenChange={(open) => {
-            if (!open) setDialog((current) => (current === dialog ? null : current));
+            if (!open) dismissDialog();
           }}
-          title="저장하지 못했어요"
-          description="인터넷 연결을 확인하고 다시 시도해 주세요."
-          cancelLabel="닫기"
-          confirmLabel="다시 시도"
-          onConfirm={dialog.retry}
+          title={dialogTitle[dialog.type]}
+          description={
+            dialog.type === 'delete'
+              ? deleteDescription
+              : isFailure
+                ? '인터넷 연결을 확인하고 다시 시도해 주세요.'
+                : undefined
+          }
+          cancelLabel={dialog.type === 'delete' ? '취소' : '닫기'}
+          confirmLabel={dialog.type === 'delete' ? '삭제' : '다시 시도'}
+          onConfirm={() => {
+            if (dialog.type === 'delete') confirmDelete();
+            else if ('retry' in dialog) dialog.retry();
+          }}
         />
       )}
     </div>
