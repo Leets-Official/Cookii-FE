@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ImageWithFallback } from '@/shared/ui';
 import editPlaceholder from '../assets/record_edit_placeholder.svg';
@@ -22,8 +22,19 @@ export function AlbumRecordMedia({
   onPrevious,
   onNext,
 }: AlbumRecordMediaProps) {
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const touchStart = useRef<{ identifier: number; x: number; y: number } | null>(null);
   const placeholder = editing ? editPlaceholder : detailPlaceholder;
+
+  useEffect(() => {
+    function cancelMultiTouch(event: TouchEvent) {
+      if (event.touches.length > 1) touchStart.current = null;
+    }
+
+    // 미디어 밖에 닿은 두 번째 손가락도 현재 스와이프를 취소합니다.
+    document.addEventListener('touchstart', cancelMultiTouch, { capture: true, passive: true });
+    return () => document.removeEventListener('touchstart', cancelMultiTouch, true);
+  }, []);
+
   const fallback = (
     <div className="relative w-full bg-zinc-800">
       <img src={placeholder} alt="" className="block h-auto w-full" />
@@ -37,14 +48,18 @@ export function AlbumRecordMedia({
     <div
       className="group relative touch-pan-y bg-zinc-800"
       onTouchStart={(event) => {
-        const touch = event.touches.item(0);
-        touchStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+        const touch = event.touches.length === 1 ? event.changedTouches.item(0) : null;
+        touchStart.current = touch
+          ? { identifier: touch.identifier, x: touch.clientX, y: touch.clientY }
+          : null;
       }}
       onTouchEnd={(event) => {
         const start = touchStart.current;
-        const touch = event.changedTouches.item(0);
         touchStart.current = null;
-        if (!start || !touch) return;
+        if (!start || event.touches.length !== 0 || event.changedTouches.length !== 1) return;
+
+        const touch = event.changedTouches.item(0);
+        if (touch?.identifier !== start.identifier) return;
 
         const dx = touch.clientX - start.x;
         const dy = touch.clientY - start.y;
