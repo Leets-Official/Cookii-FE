@@ -4,10 +4,14 @@ import { NotificationRow } from './NotificationRow';
 interface NotificationListProps {
   notifications: readonly NotificationItem[];
   now: Date;
-  albumSearch?: string;
+  disconnectedSearch?: string;
 }
 
-export function NotificationList({ notifications, now, albumSearch }: NotificationListProps) {
+export function NotificationList({
+  notifications,
+  now,
+  disconnectedSearch,
+}: NotificationListProps) {
   if (notifications.length === 0) {
     return (
       <p className="flex flex-1 items-center justify-center px-6 pb-[62px] text-center font-noto text-sm leading-5 break-keep text-muted-foreground">
@@ -23,7 +27,7 @@ export function NotificationList({ notifications, now, albumSearch }: Notificati
           key={notification.id}
           notification={notification}
           now={now}
-          albumSearch={albumSearch}
+          disconnectedSearch={disconnectedSearch}
         />
       ))}
     </ul>

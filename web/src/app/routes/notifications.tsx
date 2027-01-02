@@ -15,7 +15,8 @@ export default function NotificationsRoute() {
   const [searchParams] = useSearchParams();
   const [now] = useState(() => new Date());
   const mock = searchParams.get('mock');
-  const albumSearch = getSessionMock(mock) === 'disconnected' ? '?mock=disconnected' : undefined;
+  const disconnectedSearch =
+    getSessionMock(mock) === 'disconnected' ? '?mock=disconnected' : undefined;
 
   // 홈을 거치지 않고 바로 들어오면 state가 없습니다.
   const state = location.state as NotificationsLocationState | null;
@@ -32,7 +33,7 @@ export default function NotificationsRoute() {
         <NotificationList
           notifications={getNotificationMock(mock, now)}
           now={now}
-          albumSearch={albumSearch}
+          disconnectedSearch={disconnectedSearch}
         />
       </main>
     </div>
