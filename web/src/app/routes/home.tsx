@@ -87,10 +87,13 @@ export default function HomeRoute() {
       <BottomNav
         className="sticky bottom-0"
         activeTab="question"
+        // 커플 연결 화면(F5-3)이 구현되면 연결이 끊긴 동안 카메라 버튼을 그 화면으로 연결합니다.
+        disabledTabs={isDisconnected ? ['record'] : []}
+        camera={{}}
         paths={{
-          question: PATHS.home,
+          question: `${PATHS.home}${search}`,
           schedule: PATHS.schedule,
-          record: getEditPath(PATHS.record),
+          record: PATHS.record,
           album: `${PATHS.album}${search}`,
           my: PATHS.my,
         }}
