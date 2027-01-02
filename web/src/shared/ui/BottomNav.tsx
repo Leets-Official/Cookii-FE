@@ -7,6 +7,8 @@ export type BottomNavTab = 'question' | 'schedule' | 'record' | 'album' | 'my';
 interface BottomNavProps {
   activeTab: BottomNavTab;
   paths: Record<BottomNavTab, string>;
+  /** 흐리게 보이고 눌러도 이동하지 않는 탭 */
+  disabledTabs?: readonly BottomNavTab[];
   className?: string;
 }
 
@@ -103,7 +105,7 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   },
 ];
 
-export function BottomNav({ activeTab, paths, className }: BottomNavProps) {
+export function BottomNav({ activeTab, paths, disabledTabs = [], className }: BottomNavProps) {
   return (
     <nav
       aria-label="주요 메뉴"
@@ -111,15 +113,20 @@ export function BottomNav({ activeTab, paths, className }: BottomNavProps) {
     >
       {BOTTOM_NAV_ITEMS.map(({ tab, label, icon, activeIcon }) => {
         const isActive = tab === activeTab;
+        const isDisabled = disabledTabs.includes(tab);
 
         return (
           <Link
             key={tab}
             to={paths[tab]}
             aria-current={isActive ? 'page' : undefined}
+            aria-disabled={isDisabled || undefined}
+            tabIndex={isDisabled ? -1 : undefined}
+            onClick={isDisabled ? (event) => event.preventDefault() : undefined}
             className={cn(
               'flex flex-1 flex-col items-center gap-[3px] pt-[11px] text-[11px] leading-[13px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
               isActive ? 'font-bold text-foreground' : 'text-faint-foreground',
+              isDisabled && 'cursor-default text-input',
             )}
           >
             <svg
