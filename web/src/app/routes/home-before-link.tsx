@@ -36,6 +36,7 @@ export default function HomeBeforeLinkRoute() {
         className="sticky bottom-0"
         activeTab="question"
         disabledTabs={['record']}
+        camera={{}}
         paths={{
           question: PATHS.homeBeforeLink,
           schedule: PATHS.schedule,
