@@ -40,7 +40,7 @@ export default function HomeBeforeLinkRoute() {
           question: PATHS.homeBeforeLink,
           schedule: PATHS.schedule,
           record: PATHS.record,
-          album: PATHS.album,
+          album: `${PATHS.album}?mock=not-connected`,
           my: PATHS.my,
         }}
       />

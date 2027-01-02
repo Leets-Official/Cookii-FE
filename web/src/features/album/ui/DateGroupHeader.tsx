@@ -8,9 +8,9 @@ interface DateGroupHeaderProps {
 
 export function DateGroupHeader({ date, count, className }: DateGroupHeaderProps) {
   return (
-    <div className={cn('flex h-6 w-full items-start justify-between pt-[3px]', className)}>
+    <div className={cn('flex flex-col gap-0.5 text-left', className)}>
       <h2 className="text-sm leading-[17px] font-bold text-foreground">{date}</h2>
-      <span className="pt-px text-xs leading-[14px] text-muted-foreground">{count}개</span>
+      <span className="text-[11px] leading-3.5 text-faint-foreground">{count}장</span>
     </div>
   );
 }

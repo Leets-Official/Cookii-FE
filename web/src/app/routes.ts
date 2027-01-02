@@ -9,4 +9,7 @@ export default [
   route('signup/profile', 'routes/signup-profile.tsx'),
   route('signup/couple-date', 'routes/signup-couple-date.tsx'),
   route('couple-connect', 'routes/couple-connect.tsx'),
+  route('album', 'routes/album.tsx'),
+  route('album/:date', 'routes/album-day.tsx'),
+  route('record/:recordId', 'routes/album-record.tsx'),
 ] satisfies RouteConfig;
