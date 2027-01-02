@@ -6,11 +6,11 @@ import type { NotificationItem } from '../model/types';
 interface NotificationRowProps {
   notification: NotificationItem;
   now: Date;
-  albumSearch?: string;
+  disconnectedSearch?: string;
 }
 
-export function NotificationRow({ notification, now, albumSearch }: NotificationRowProps) {
-  const path = getNotificationPath(notification, albumSearch);
+export function NotificationRow({ notification, now, disconnectedSearch }: NotificationRowProps) {
+  const path = getNotificationPath(notification, disconnectedSearch);
 
   const content = (
     <div className="min-w-0 pt-2.5 pb-[18px]">
