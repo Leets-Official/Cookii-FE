@@ -86,8 +86,8 @@ export function AlbumOverview({ connected, empty, readOnly }: AlbumOverviewProps
                 <br />
                 둘만의 앨범을 채워 보세요
               </p>
-              <Button type="button" size="cta-sm" aria-disabled="true">
-                연결하기
+              <Button asChild size="cta-sm">
+                <Link to={PATHS.coupleConnect}>연결하기</Link>
               </Button>
             </div>
           </>
@@ -109,9 +109,10 @@ export function AlbumOverview({ connected, empty, readOnly }: AlbumOverviewProps
       <BottomNav
         className="sticky bottom-0 shrink-0"
         activeTab="album"
-        camera={{ disabled: !connected || readOnly }}
+        disabledTabs={!connected || readOnly ? ['record'] : []}
+        camera={{}}
         paths={{
-          question: `${PATHS.home}${search}`,
+          question: connected ? `${PATHS.home}${search}` : PATHS.homeBeforeLink,
           schedule: PATHS.schedule,
           record: PATHS.record,
           album: `${PATHS.album}${search}`,

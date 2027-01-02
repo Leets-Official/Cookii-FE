@@ -1,5 +1,9 @@
 export const PATHS = {
   login: '/login',
+  signupProfile: '/signup/profile',
+  signupCoupleDate: '/signup/couple-date',
+  /** 가입한 뒤 처음 연결하는 화면(06). 끊긴 연결을 복구하는 화면은 coupleLink입니다. */
+  coupleConnect: '/couple-connect',
   home: '/',
   homeBeforeLink: '/home/before-link',
   notifications: '/notifications',

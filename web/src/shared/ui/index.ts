@@ -15,6 +15,7 @@ export { MediaThumb } from './MediaThumb';
 export { NoticeCard } from './NoticeCard';
 export { OnboardingPlaceholder } from './OnboardingPlaceholder';
 export { OptionRow } from './OptionRow';
+export { RequestErrorModal } from './RequestErrorModal';
 export { SegmentedControl } from './SegmentedControl';
 export { Switch, type SwitchProps } from './Switch';
 export { TextField } from './TextField';

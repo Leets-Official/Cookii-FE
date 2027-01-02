@@ -9,7 +9,9 @@ export type BottomNavTab = 'question' | 'schedule' | 'record' | 'album' | 'my';
 interface BottomNavProps {
   activeTab: BottomNavTab;
   paths: Record<BottomNavTab, string>;
-  camera?: { disabled?: boolean; onClick?: () => void };
+  /** 흐리게 보이고 눌러도 이동하지 않는 탭 */
+  disabledTabs?: readonly BottomNavTab[];
+  camera?: { onClick?: () => void };
   className?: string;
 }
 
@@ -106,7 +108,13 @@ const BOTTOM_NAV_ITEMS: BottomNavItem[] = [
   },
 ];
 
-export function BottomNav({ activeTab, paths, camera, className }: BottomNavProps) {
+export function BottomNav({
+  activeTab,
+  paths,
+  disabledTabs = [],
+  camera,
+  className,
+}: BottomNavProps) {
   return (
     <nav
       aria-label="주요 메뉴"
@@ -114,6 +122,7 @@ export function BottomNav({ activeTab, paths, camera, className }: BottomNavProp
     >
       {BOTTOM_NAV_ITEMS.map(({ tab, label, icon, activeIcon }) => {
         const isActive = tab === activeTab;
+        const isDisabled = disabledTabs.includes(tab);
 
         if (tab === 'record' && camera) {
           return (
@@ -122,9 +131,9 @@ export function BottomNav({ activeTab, paths, camera, className }: BottomNavProp
                 type="button"
                 size="icon"
                 aria-label="카메라"
-                aria-disabled={!camera.onClick}
+                aria-disabled={isDisabled || !camera.onClick || undefined}
                 className="size-12 rounded-full disabled:text-primary-foreground"
-                disabled={camera.disabled}
+                disabled={isDisabled}
                 onClick={camera.onClick}
               >
                 <Camera aria-hidden="true" className="size-5" />
@@ -138,9 +147,13 @@ export function BottomNav({ activeTab, paths, camera, className }: BottomNavProp
             key={tab}
             to={paths[tab]}
             aria-current={isActive ? 'page' : undefined}
+            aria-disabled={isDisabled || undefined}
+            tabIndex={isDisabled ? -1 : undefined}
+            onClick={isDisabled ? (event) => event.preventDefault() : undefined}
             className={cn(
               'flex flex-1 flex-col items-center gap-[3px] pt-[11px] text-[11px] leading-[13px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset',
               isActive ? 'font-bold text-foreground' : 'text-faint-foreground',
+              isDisabled && 'cursor-default text-input',
             )}
           >
             <svg
